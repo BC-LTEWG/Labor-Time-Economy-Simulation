@@ -1139,3 +1139,94 @@ void Firm::log_account() {
             LogPair("value", account)
             );
 }
+
+bool Firm::start_trade_plan(Plan * plan) {
+    if (!plan || plan->workers.empty()) {
+        return false;
+    }
+
+    plans_in_progress.insert(plan);
+
+    plan->order->status = Order::kOrderInProgress;
+
+    account += plan->debt;
+
+    for (Person * worker : plan->workers) {
+        if (!is_employed_here(worker)) {
+            hire_worker(worker);
+        }
+
+        worker->set_plan(plan);
+        standby_workers.erase(worker);
+    }
+
+    log_pursued_plan(plan);
+
+    return true;
+}
+
+void Firm::advance_trade_plan(Plan * plan) {
+    if (!plan ||
+        plan->workers.empty() ||
+        plan->quantity_remaining <= 0.0) {
+        return;
+    }
+
+    double labor_per_unit =
+        plan->labor_budget / plan->order->quantity;
+
+    if (labor_per_unit <= 0.0) {
+        return;
+    }
+
+    double expected_quantity =
+        plan->workers.size() / labor_per_unit;
+
+    double quantity_processed =
+        std::min(
+            expected_quantity,
+            plan->quantity_remaining
+        );
+
+    double portion_of_hour_worked =
+        quantity_processed / expected_quantity;
+
+    double labor_hours_worked =
+        portion_of_hour_worked * plan->workers.size();
+
+    account -= labor_hours_worked;
+
+    for (Person * worker : plan->workers) {
+        worker->register_hours_worked(
+            portion_of_hour_worked
+        );
+    }
+
+    plan->labor_hours_used += labor_hours_worked;
+
+    labor_hours_this_time_step += labor_hours_worked;
+
+    plan->quantity_remaining -= quantity_processed;
+
+    if (plan->quantity_remaining < 1e-9) {
+        plan->quantity_remaining = 0.0;
+    }
+}
+
+void Firm::finish_trade_plan(Plan * plan) {
+    log_ended_plan(plan);
+
+    plan->order->status = Order::kOrderFinished;
+
+    account -= plan->debt;
+
+    account +=
+        plan->labor_budget - plan->labor_hours_used;
+
+    for (Person * worker : plan->workers) {
+        standby_workers.insert(worker);
+        worker->set_plan(nullptr);
+    }
+
+    log_account();
+}

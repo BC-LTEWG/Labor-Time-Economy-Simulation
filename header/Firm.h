@@ -155,4 +155,7 @@ class Firm : public Agent {
     void log_catalog();
     void log_catalog_addition(Product * product);
     void log_account();
+    bool start_trade_plan(Plan * plan);
+    void advance_trade_plan(Plan * plan);
+    void finish_trade_plan(Plan * plan);
 };
