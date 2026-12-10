@@ -156,28 +156,12 @@ void Firm::receive_shipment(Plan * plan) {
     double quantity_delivered = order->quantity - plan->quantity_remaining;
     input_inventory[order->product] += quantity_delivered;
     product_to_outbound_orders[order->product].erase(order);
-    double unit_price = order->product->price_per_unit;
-    if (plan->firm->get_client_type() == Logger::TRADER) {
-        Trader * trader = Society::get_instance()->get_trader();
-        unit_price = trader->get_import_lte_price(order);
-    }
-    double transaction_amount = unit_price * quantity_delivered;
+    double transaction_amount =
+        order->product->price_per_unit * quantity_delivered;
     account -= transaction_amount;
     plan->firm->process_payment(plan, transaction_amount);
     log_shipment_received(order->product, quantity_delivered);
     log_inventory_level(order->product, input_inventory[order->product]);
-
-    if (get_client_type() == Logger::TRADER) {
-        std::cout << "[Trader] Shipment received." << std::endl;
-        std::cout << "[Trader] Product ID: "
-                  << order->product->id << std::endl;
-        std::cout << "[Trader] Quantity delivered: "
-                  << quantity_delivered << std::endl;
-        std::cout << "[Trader] Inventory after shipment: "
-                  << input_inventory[order->product] << std::endl;
-        std::cout << "[Trader] Account after shipment: "
-                  << account << std::endl;
-    }
 }
 
 void Firm::process_payment(Plan * plan, double transaction_amount) {
@@ -297,10 +281,7 @@ Producer * Firm::send_order(Order * order) {
 bool Firm::should_import(Order * order) {
     Trader * trader = Society::get_instance()->get_trader();
 
-    double domestic_cost =
-        order->product->price_per_unit * order->quantity;
-
-    return trader->should_import(order, domestic_cost);
+    return trader->should_import(order);
 }
 
 double Firm::get_reorder_threshold(Product * product) {
@@ -417,6 +398,26 @@ bool Firm::start_plan(Plan * plan) {
     plans_in_progress.insert(plan);
     plan->order->status = Order::kOrderInProgress;
     account += plan->debt;
+    if (!reserve_plan_inputs(plan)) {
+        return false;
+    }
+    for (Person * worker : plan->workers) {
+        if (!is_employed_here(worker)) {
+            hire_worker(worker);
+            worker->set_plan(plan);
+        }
+        standby_workers.erase(worker);
+    }
+    plan->outlays = plan->inventory;
+    if (plan->is_stalled) {
+        plan->is_stalled = false;
+        plan->missing_resource = nullptr;
+        log_start_plan_stall_resolved(plan);
+    }
+    return true;
+}
+
+bool Firm::reserve_plan_inputs(Plan * plan) {
     Product * product = plan->order->product;
     for (std::pair<Good * const, double>& input : product->inputs_per_unit) {
         double amount_needed = input.second * plan->order->quantity;
@@ -440,19 +441,6 @@ bool Firm::start_plan(Plan * plan) {
             handle_start_plan_failure(plan, machine, expected_machine_use);
             return false;
         }
-    }
-    for (Person * worker : plan->workers) {
-        if (!is_employed_here(worker)) {
-            hire_worker(worker);
-            worker->set_plan(plan);
-        }
-        standby_workers.erase(worker);
-    }
-    plan->outlays = plan->inventory;
-    if (plan->is_stalled) {
-        plan->is_stalled = false;
-        plan->missing_resource = nullptr;
-        log_start_plan_stall_resolved(plan);
     }
     return true;
 }
@@ -537,16 +525,9 @@ void Firm::move_plan_forward_one_step(Plan * plan) {
         end_plan(plan);
         return;
     }
-    Product * product = plan->order->product;
+    double portion_of_hour_worked = quantity_produced / expected_quantity_produced;
     std::unordered_map<Product *, double> needed_this_step;
-    for (std::pair<Good *, double> input : product->inputs_per_unit) {
-        needed_this_step[input.first] = input.second * quantity_produced;
-    }
-    double portion_of_hour_worked =
-        quantity_produced / expected_quantity_produced;
-    for (Machine * machine : product->machines_needed) {
-        needed_this_step[machine] = portion_of_hour_worked / machine->lifetime;
-    }
+    get_step_inputs(plan, quantity_produced, portion_of_hour_worked, needed_this_step);
     std::unordered_map<Product*, double> deducted_inputs;
     bool was_stalled = plan->is_stalled;
     for (std::pair<Product *, double> requirement : needed_this_step) {
@@ -600,25 +581,49 @@ void Firm::move_plan_forward_one_step(Plan * plan) {
     plan->quantity_remaining -= quantity_produced;
 }
 
+void Firm::get_step_inputs(Plan * plan, double quantity_produced,
+        double portion_of_hour_worked,
+        std::unordered_map<Product *, double>& needed_this_step) {
+    Product * product = plan->order->product;
+    for (std::pair<Good *, double> input : product->inputs_per_unit) {
+        needed_this_step[input.first] = input.second * quantity_produced;
+    }
+    for (Machine * machine : product->machines_needed) {
+        needed_this_step[machine] = portion_of_hour_worked / machine->lifetime;
+    }
+}
+
 void Firm::end_plan(Plan * plan) {
     log_ended_plan(plan);
     plan->order->status = Order::kOrderFinished;
-    plan->order->customer->receive_shipment(plan);
+    deliver_plan_output(plan);
     account -= plan->debt;
+    settle_unused_plan_inputs(plan);
+    account += plan->labor_budget - plan->labor_hours_used;
+    recorded_living_labor_per_unit[plan->order->product] = 
+        plan->labor_hours_used /
+        (plan->order->quantity - plan->quantity_remaining); 
+    update_plan_price(plan);
+    for (Person * worker : plan->workers) {
+        standby_workers.insert(worker);
+        worker->set_plan(nullptr);
+    }
+}
+
+void Firm::deliver_plan_output(Plan * plan) {
+    plan->order->customer->receive_shipment(plan);
+}
+
+void Firm::settle_unused_plan_inputs(Plan * plan) {
     for (std::pair<Product *, double> input : plan->inventory) {
         plan->outlays[input.first] -= input.second;
     }
     return_inputs_to_inventory(plan->inventory);
     refund_for_unused_inputs(plan->inventory);
-    account += plan->labor_budget - plan->labor_hours_used;
-    recorded_living_labor_per_unit[plan->order->product] = 
-        plan->labor_hours_used /
-        (plan->order->quantity - plan->quantity_remaining); 
+}
+
+void Firm::update_plan_price(Plan * plan) {
     PriceController::get_instance()->update_price(plan);
-    for (Person * worker : plan->workers) {
-        standby_workers.insert(worker);
-        worker->set_plan(nullptr);
-    }
 }
 
 void Firm::move_plans_forward_one_step() {
@@ -679,13 +684,17 @@ double Firm::get_pending_inventory(Product * product) {
     return pending_inventory;
 }
 
+double Firm::estimate_labor_per_unit(Product * product) {
+    return recorded_living_labor_per_unit[product];
+}
+
 int Firm::predict_workers_needed(const Order * order) {
     double work_time = 
         order->requested_turnaround_time
         * Society::get_instance()->get_work_week_proportion();
     return std::ceil(
             order->quantity *
-            recorded_living_labor_per_unit[order->product] /
+            estimate_labor_per_unit(order->product) /
             work_time
             );
 }
@@ -736,7 +745,7 @@ void Firm::adjust_quantity_for_deadline(Plan * plan) {
     int maximum_quantity_for_deadline = 
         plan->order->requested_turnaround_time *
         living_labor_per_timestep / 
-        recorded_living_labor_per_unit[plan->order->product];
+        estimate_labor_per_unit(plan->order->product);
     plan->order->quantity = 
         std::min(plan->order->quantity, maximum_quantity_for_deadline);
 }
@@ -749,7 +758,7 @@ double Firm::predict_turnaround_time(Plan * plan) {
         plan->workers.size()
         * Society::get_instance()->get_work_week_proportion();
     return plan->order->quantity *
-           recorded_living_labor_per_unit[plan->order->product] /
+           estimate_labor_per_unit(plan->order->product) /
            labor_hours_per_timestep;
 }
 
@@ -759,7 +768,7 @@ double Firm::predict_labor_hours(Order * order, std::vector<Person *>& workers) 
                 "Product " + std::to_string(order->product->id));
     }
     return order->quantity *
-        recorded_living_labor_per_unit[order->product];
+        estimate_labor_per_unit(order->product);
 }
 
 double Firm::calculate_raw_material_cost_for_order(Order * order) {
@@ -1138,95 +1147,4 @@ void Firm::log_account() {
             "account",
             LogPair("value", account)
             );
-}
-
-bool Firm::start_trade_plan(Plan * plan) {
-    if (!plan || plan->workers.empty()) {
-        return false;
-    }
-
-    plans_in_progress.insert(plan);
-
-    plan->order->status = Order::kOrderInProgress;
-
-    account += plan->debt;
-
-    for (Person * worker : plan->workers) {
-        if (!is_employed_here(worker)) {
-            hire_worker(worker);
-        }
-
-        worker->set_plan(plan);
-        standby_workers.erase(worker);
-    }
-
-    log_pursued_plan(plan);
-
-    return true;
-}
-
-void Firm::advance_trade_plan(Plan * plan) {
-    if (!plan ||
-        plan->workers.empty() ||
-        plan->quantity_remaining <= 0.0) {
-        return;
-    }
-
-    double labor_per_unit =
-        plan->labor_budget / plan->order->quantity;
-
-    if (labor_per_unit <= 0.0) {
-        return;
-    }
-
-    double expected_quantity =
-        plan->workers.size() / labor_per_unit;
-
-    double quantity_processed =
-        std::min(
-            expected_quantity,
-            plan->quantity_remaining
-        );
-
-    double portion_of_hour_worked =
-        quantity_processed / expected_quantity;
-
-    double labor_hours_worked =
-        portion_of_hour_worked * plan->workers.size();
-
-    account -= labor_hours_worked;
-
-    for (Person * worker : plan->workers) {
-        worker->register_hours_worked(
-            portion_of_hour_worked
-        );
-    }
-
-    plan->labor_hours_used += labor_hours_worked;
-
-    labor_hours_this_time_step += labor_hours_worked;
-
-    plan->quantity_remaining -= quantity_processed;
-
-    if (plan->quantity_remaining < 1e-9) {
-        plan->quantity_remaining = 0.0;
-    }
-}
-
-void Firm::finish_trade_plan(Plan * plan) {
-    log_ended_plan(plan);
-
-    plan->order->status = Order::kOrderFinished;
-
-    account -= plan->debt;
-
-    account +=
-        plan->labor_budget - plan->labor_hours_used;
-
-    for (Person * worker : plan->workers) {
-        standby_workers.insert(worker);
-        worker->set_plan(nullptr);
-    }
-
-    log_account();
 }

@@ -75,6 +75,13 @@ class Firm : public Agent {
     void update_recent_labor_hours();
     virtual void check_and_reorder_input(Product * product);
     bool start_plan(Plan * plan);
+    virtual bool reserve_plan_inputs(Plan * plan);
+    virtual void get_step_inputs(Plan * plan, double quantity_produced,
+        double portion_of_hour_worked,
+        std::unordered_map<Product *, double>& needed_this_step);
+    virtual void deliver_plan_output(Plan * plan);
+    virtual void settle_unused_plan_inputs(Plan * plan);
+    virtual void update_plan_price(Plan * plan);
     void handle_start_plan_failure(Plan * plan, Product * product, double missing);
     void return_inputs_to_inventory(
         std::unordered_map<Product *, double> deducted_inputs
@@ -82,24 +89,25 @@ class Firm : public Agent {
     void refund_for_unused_inputs(
             const std::unordered_map<Product *, double> returned_inputs);
     void rollback_plan_inputs(Plan * plan);
-    void move_plan_forward_one_step(Plan * plan);
-    void end_plan(Plan * plan);
+    virtual void move_plan_forward_one_step(Plan * plan);
+    virtual void end_plan(Plan * plan);
     void move_plans_forward_one_step();
-    double calculate_quantity_produced_from_worker_suitability(Plan * plan);
+    virtual double calculate_quantity_produced_from_worker_suitability(Plan * plan);
 
     double get_pending_inventory(Product * product);
     void reorder_stalled_plan_input(Product * product, double deficit);
+    virtual double estimate_labor_per_unit(Product * product);
     int predict_workers_needed(const Order * order);
     std::vector<Person *> get_available_workers(const Order * order);
     void assign_workers(Plan * draft_plan);
     bool is_employed_here(Person * worker);
     void transfer_surplus_workers();
     int get_number_available_workers_to_transfer();
-    void adjust_quantity_for_deadline(Plan * plan);
+    virtual void adjust_quantity_for_deadline(Plan * plan);
     double predict_turnaround_time(Plan * plan); 
     double predict_labor_hours(Order * order, std::vector<Person*>& workers);
     double calculate_raw_material_cost_for_order(Order * order);
-    void initialize_plan_budget(Plan * draft_plan);
+    virtual void initialize_plan_budget(Plan * draft_plan);
     double calculate_machinery_cost_for_plan(Plan * draft_plan);
     void assign_plan_dependent_fields(Plan * draft_plan);
     void add_demand_signal(
@@ -155,7 +163,5 @@ class Firm : public Agent {
     void log_catalog();
     void log_catalog_addition(Product * product);
     void log_account();
-    bool start_trade_plan(Plan * plan);
-    void advance_trade_plan(Plan * plan);
-    void finish_trade_plan(Plan * plan);
+
 };
