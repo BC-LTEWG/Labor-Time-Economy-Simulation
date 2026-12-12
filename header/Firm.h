@@ -32,7 +32,7 @@ class Firm : public Agent {
     double get_input_inventory_level(Product * product);
     double get_output_inventory_level(Product * product);
     void send_shipment(Plan * plan);
-    void receive_shipment(Plan * plan);
+    virtual void receive_shipment(Plan * plan);
     void process_payment(Plan * plan, double transaction_amount);
     double get_busyness();
     double get_account();
