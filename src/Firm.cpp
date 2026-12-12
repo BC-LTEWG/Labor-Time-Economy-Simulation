@@ -158,6 +158,7 @@ void Firm::send_shipment(Plan * plan) {
     Order * order = plan->order;
     double quantity_delivered = order->quantity - plan->quantity_remaining;
     output_inventory[order->product] -= quantity_delivered;
+    log_output_inventory_reduction(order->product, quantity_delivered);
     log_output_inventory_level(order->product, output_inventory[order->product]);
     order->customer->receive_shipment(plan);
 }
@@ -862,12 +863,16 @@ void Firm::log_input_inventory_level(const Product * product, const double quant
     log_product_quantity("input_inventory_level", product, quantity);
 }
 
+void Firm::log_input_inventory_reduction(const Product * product, const double quantity) {
+    log_product_quantity("input_inventory_reduction", product, quantity);
+}
+
 void Firm::log_output_inventory_level(const Product * product, const double quantity) {
     log_product_quantity("output_inventory_level", product, quantity);
 }
 
-void Firm::log_input_inventory_reduction(const Product * product, const double quantity) {
-    log_product_quantity("input_inventory_reduction", product, quantity);
+void Firm::log_output_inventory_reduction(const Product * product, const double quantity) {
+    log_product_quantity("output_inventory_reduction", product, quantity);
 }
 
 void Firm::log_initial_employment(

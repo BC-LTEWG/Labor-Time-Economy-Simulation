@@ -113,6 +113,8 @@ class Aggregator:
             "Firm": {
                 "input_inventory_level": self.record_input_inventory_level,
                 "input_inventory_reduction": self.record_input_inventory_reduction,
+                "output_inventory_level": self.record_output_inventory_level,
+                "output_inventory_reduction": self.record_output_inventory_reduction,
                 "catalog_addition": self.record_catalog_addition,
                 "pursued_plan": self.record_pursued_plan,
                 "ended_plan": self.record_plan_ended,
@@ -180,8 +182,10 @@ class Aggregator:
                     "keys": (
                         "producer_supply",
                         "producer_supply_machines",
+                        "producer_output_inventory",
                         "consumer_goods_supply",
-                        "distributor_unshelved_supply"
+                        "distributor_unshelved_supply",
+                        "distributor_output_inventory"
                     )
                 },
                 "personal_endowments": {
@@ -459,7 +463,8 @@ class Aggregator:
 
         self.producers = {i: {
             "employees": 0,
-            "inventory": np.zeros(self.settings["n_products"]),
+            "input_inventory": np.zeros(self.settings["n_products"]),
+            "output_inventory": np.zeros(self.settings["n_products"]),
             "pending_inventory": np.zeros(self.settings["n_products"]),
             "demand_signals": np.zeros(self.settings["n_products"]),
             "reorder_thresholds": np.zeros(self.settings["n_products"]),
@@ -476,7 +481,8 @@ class Aggregator:
 
         self.distributors = {i: {
             "employees": 0,
-            "inventory": np.zeros(self.settings["n_products"]),
+            "input_inventory": np.zeros(self.settings["n_products"]),
+            "output_inventory": np.zeros(self.settings["n_products"]),
             "pending_inventory": np.zeros(self.settings["n_products"]),
             "demand_signals": np.zeros(self.settings["n_products"]),
             "reorder_thresholds": np.zeros(self.settings["n_products"]),
@@ -1081,10 +1087,10 @@ class Aggregator:
         amt = dic["amount"]
 
         if client == "Producer":
-            self.producers[firm_id]["inventory"][prod_id] = amt
+            self.producers[firm_id]["input_inventory"][prod_id] = amt
 
         if client == "Distributor":
-            self.distributors[self._get_dist_key(firm_id)]["inventory"][prod_id] = amt
+            self.distributors[self._get_dist_key(firm_id)]["input_inventory"][prod_id] = amt
 
     def record_input_inventory_reduction(self, dic):
         prod_id = dic["product_id"]
@@ -1093,10 +1099,34 @@ class Aggregator:
         firm_id = dic["id"]
 
         if client == "Producer":
-            self.producers[firm_id]["inventory"][prod_id] -= amt
+            self.producers[firm_id]["input_inventory"][prod_id] -= amt
  
         if client == "Distributor":
-            self.distributors[self._get_dist_key(firm_id)]["inventory"][prod_id] -= amt
+            self.distributors[self._get_dist_key(firm_id)]["input_inventory"][prod_id] -= amt
+
+    def record_output_inventory_level(self, dic):
+        prod_id= dic["product_id"]
+        firm_id = dic["id"]
+        client = dic["client"]
+        amt = dic["amount"]
+
+        if client == "Producer":
+            self.producers[firm_id]["output_inventory"][prod_id] = amt
+
+        if client == "Distributor":
+            self.distributors[self._get_dist_key(firm_id)]["output_inventory"][prod_id] = amt
+
+    def record_output_inventory_reduction(self, dic):
+        prod_id = dic["product_id"]
+        amt = dic["amount"]
+        client = dic["client"]
+        firm_id = dic["id"]
+
+        if client == "Producer":
+            self.producers[firm_id]["output_inventory"][prod_id] -= amt
+ 
+        if client == "Distributor":
+            self.distributors[self._get_dist_key(firm_id)]["output_inventory"][prod_id] -= amt
 
     def record_shipment_received(self, dic):
         prod_id = dic["product_id"]
@@ -1392,13 +1422,25 @@ class Aggregator:
 
         producer_supply = self._get_product_property_aggregate(
             self.producers,
-            key= "inventory",
+            key= "input_inventory",
+            operation= "sum",
+            tracked_only= False
+        )
+        producer_output_inventory = self._get_product_property_aggregate(
+            self.producers,
+            key= "output_inventory",
             operation= "sum",
             tracked_only= False
         )
         distributor_supply = self._get_product_property_aggregate(
             self.distributors,
-            key= "inventory",
+            key= "input_inventory",
+            operation= "sum",
+            tracked_only= False
+        )
+        distributor_output_inventory = self._get_product_property_aggregate(
+            self.distributors,
+            key= "output_inventory",
             operation= "sum",
             tracked_only= False
         )
@@ -1406,8 +1448,10 @@ class Aggregator:
         return (
             Append(producer_supply[good_lo:good_hi]),
             Append(producer_supply[m_lo:m_hi]),
+            Append(producer_output_inventory[good_lo:good_hi]),
             Append(distributor_supply[c_good_lo:c_good_hi]),
             Append(distributor_supply[good_lo:good_hi]),
+            Append(distributor_output_inventory[good_lo:good_hi]),
         )
 
     def report_person_supply(self):
@@ -1531,10 +1575,10 @@ class Aggregator:
 
     def _set_pending_inventories(self):
         for _, producer_dict in self.producers.items():
-            producer_dict["pending_inventory"] = producer_dict["inventory"]+producer_dict["inc_inventory"]
+            producer_dict["pending_inventory"] = producer_dict["input_inventory"]+producer_dict["inc_inventory"]
 
         for _, distributor_dict in self.distributors.items():
-            distributor_dict["pending_inventory"] = distributor_dict["inventory"]+distributor_dict["inc_inventory"]
+            distributor_dict["pending_inventory"] = distributor_dict["input_inventory"]+distributor_dict["inc_inventory"]
 
     def report_pending_inventories(self):
         good_lo, good_hi = self.get_goods_idxs()

@@ -118,8 +118,9 @@ class Firm : public Agent {
     void log_ended_plan(const Plan * plan);
     void log_shipment_received(const Product * product, const double quantity);
     void log_input_inventory_level(const Product * product, const double quantity);
-    void log_output_inventory_level(const Product * product, const double quantity);
     void log_input_inventory_reduction(const Product * product, const double quantity);
+    void log_output_inventory_level(const Product * product, const double quantity);
+    void log_output_inventory_reduction(const Product * product, const double quantity);
     void log_initial_employment(const unsigned int worker_id, const unsigned int workplace_id);
     void log_busyness(double firm_busyness);
     void log_employment_transfer(
