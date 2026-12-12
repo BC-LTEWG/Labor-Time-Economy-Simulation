@@ -62,6 +62,7 @@ class Firm : public Agent {
     std::unordered_set<Plan *> plans_in_progress;
 
     Producer * send_order(Order * order);
+    bool should_import(Order * order);
     bool remove_input_from_inventory(
         Product * product,
         double quantity
