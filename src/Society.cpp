@@ -113,8 +113,6 @@ void Society::initialize() {
         producer->inject_randomness_into_demand();
     }
 
-    trader = new Trader();
-    firms.push_back(trader);
     std::unordered_set<Product *> distributor_catalog(consumer_goods.begin(), consumer_goods.end());
     for (unsigned int i = 0; i < Sim::get_num_distributors(); i++) {
         Distributor * distributor = new Distributor(distributor_catalog);
@@ -126,6 +124,8 @@ void Society::initialize() {
         birth_person();
     }
 
+    trader = new Trader();
+    firms.push_back(trader);
     trader->initialize_inventory();
 }
 
