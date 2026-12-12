@@ -126,7 +126,7 @@ inventory:
   frame_visible: true
   plots:
     producer_supply:
-      checkbox_name: Producer Supply
+      checkbox_name: Producer Supply (Input Inventory)
       toggled: true
       linestyle: solid
       linewidth: 1.5
@@ -134,15 +134,6 @@ inventory:
       label_template: Producer Supply of {i}
       colors: [red, blue, green, purple, orange]
       traj_key: producer_supply
-    consumer_goods_supply:
-      checkbox_name: Consumer Goods Supply
-      toggled: true
-      linestyle: dashed
-      linewidth: 1.5
-      markersize: 6.0
-      label_template: Supply of Consumer Good {i}
-      colors: ['#ff4c4c', '#4e2fff', '#488045', '#803e63', '#ffc76c']
-      traj_key: consumer_goods_supply
     supply_of_machines:
       checkbox_name: Supply of Machines
       toggled: false
@@ -152,6 +143,24 @@ inventory:
       label_template: Supply of Machine {i}
       colors: ['#0ffbff', '#1eff2d', '#df03db']
       traj_key: producer_supply_machines
+    producer_output_inventory:
+      checkbox_name: Producer Output Inventory
+      toggled: false
+      linestyle: solid
+      linewidth: 0.75
+      markersize: 3.0
+      label_template: Producer Output Inventory of {i}
+      colors: [red, blue, green, purple, orange]
+      traj_key: producer_output_inventory
+    consumer_goods_supply:
+      checkbox_name: Consumer Goods Supply
+      toggled: true
+      linestyle: dashed
+      linewidth: 1.5
+      markersize: 6.0
+      label_template: Supply of Consumer Good {i}
+      colors: ['#ff4c4c', '#4e2fff', '#488045', '#803e63', '#ffc76c']
+      traj_key: consumer_goods_supply
     distributor_supply_unshelved:
       checkbox_name: Distributor Supply (Unshelved)
       toggled: false
@@ -161,6 +170,15 @@ inventory:
       label_template: Distributor Supply of {i} (Unshelved)
       colors: [red, blue, green, purple, orange]
       traj_key: distributor_unshelved_supply
+    distributor_output_inventory:
+      checkbox_name: Distributor Output Inventory
+      toggled: false
+      linestyle: solid
+      linewidth: 0.75
+      markersize: 3.0
+      label_template: Distributor Output Inventory of {i}
+      colors: [red, blue, green, purple, orange]
+      traj_key: distributor_output_inventory
     average_personal_endowments:
       checkbox_name: Average Personal Endowments
       toggled: false

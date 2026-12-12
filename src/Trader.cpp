@@ -208,7 +208,7 @@ bool Trader::import_into_inventory(Order * order) {
     cash_balance -= total_cost;
     input_inventory[product] += quantity;
 
-    log_inventory_level(product, input_inventory[product]);
+    log_input_inventory_level(product, input_inventory[product]);
     return true;
 }
 
@@ -376,7 +376,7 @@ bool Trader::fulfill_import_order(Order * order) {
     Product * product = order->product;
     int quantity = order->quantity;
 
-    if (get_inventory_level(product) < quantity) {
+    if (get_input_inventory_level(product) < quantity) {
         return false;
     }
 
@@ -398,7 +398,7 @@ bool Trader::fulfill_import_order(Order * order) {
 
     account += payment;
 
-    log_inventory_level(product, get_inventory_level(product));
+    log_input_inventory_level(product, get_input_inventory_level(product));
     log_account();
 
     return true;
