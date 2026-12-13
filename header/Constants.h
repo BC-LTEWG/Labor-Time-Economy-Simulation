@@ -84,7 +84,7 @@ const double DESIRED_INITIAL_PROFITABILITY = 0.5;
 const char * const LOGGING_DIR = "data";
 const char * const LOG_FILE = "data/lte.db";
 
-const double CE_PRICE_VARIATION = 0.05;
+const double CE_PRICE_VARIATION = 0.3;
 const double MELT = 1.0;
 
 const bool ENABLE_CE_IMPORT_WHEN_LTE_CANNOT_PROVIDE_PRODUCT = true;
