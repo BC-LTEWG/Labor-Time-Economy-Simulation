@@ -85,6 +85,10 @@ double Sim::get_desired_work_hour_ratio() {
     return get_instance().args.desired_work_hour_ratio;
 }
 
+bool Sim::is_trade_enabled() {
+    return get_instance().args.is_trade_enabled;
+}
+
 bool Sim::does_json() {
     return get_instance().args.json;
 }

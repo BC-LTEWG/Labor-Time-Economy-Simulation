@@ -122,9 +122,11 @@ void Society::initialize() {
     for (unsigned int i = 0; i < Sim::get_num_people(); i++) {
         birth_person();
     }
-    trader = new Trader();
-    firms.push_back(trader);
-    trader->initialize_inventory();
+    if (Sim::is_trade_enabled()) {
+        trader = new Trader();
+        firms.push_back(trader);
+        trader->initialize_inventory();
+    }
 }
 
 unsigned int Society::get_id() {

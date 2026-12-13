@@ -279,8 +279,10 @@ Producer * Firm::send_order(Order * order) {
 }
 
 bool Firm::should_import(Order * order) {
+    if (!Sim::is_trade_enabled()) {
+        return false;
+    }
     Trader * trader = Society::get_instance()->get_trader();
-
     return trader->should_import(order);
 }
 

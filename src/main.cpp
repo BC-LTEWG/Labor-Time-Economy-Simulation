@@ -45,6 +45,10 @@ void print_usage() {
         "in no adjustments." << std::endl;
     std::cout << "\t--desired_work_hour_ratio N: Inverse of the maximal "
         "inefficiency allowed in the working week.  " << std::endl;
+    std::cout << "\t--enable-trade: Enable trade (default)."
+        << std::endl;
+    std::cout << "\t--disable-trade: Disable trade."
+        << std::endl;
     std::cout << "\t-j: Write JSON log traces to stdout." << std::endl;
     std::cout << "\t-u: Print this usage message." << std::endl;
 }
@@ -115,6 +119,14 @@ void set_params(int argc, const char ** argv, SimArgs& args) {
         }
         if (arg == "-j" || arg == "--json") { //"j" needs no additional value
             args.json = true;
+            continue;
+        }
+        if (arg == "--enable-trade") {
+            args.is_trade_enabled = true;
+            continue;
+        }
+        if (arg == "--disable-trade") {
+            args.is_trade_enabled = false;
             continue;
         }
         if (i + 1 >= argc) {
