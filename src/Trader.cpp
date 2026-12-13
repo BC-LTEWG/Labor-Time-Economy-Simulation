@@ -26,7 +26,7 @@ void Trader::initialize_inventory() {
     select_and_order_most_profitable_export();
 }
 
-double Trader::get_ce_value(Product * product) {
+double Trader::get_ce_import_price(Product * product) {
     std::uniform_real_distribution<double> price_variation(
         -CE_PRICE_VARIATION,
         CE_PRICE_VARIATION
@@ -42,17 +42,10 @@ double Trader::get_melt() {
     return MELT;
 }
 
-double Trader::get_ce_import_price(Product * product) {
-    return get_ce_value(product);
-}
-
-double Trader::trade_labor_cost_per_unit(Product * product) {
-    return product->price_per_unit * TRADE_LABOR_COST_MULT;
-}
-
 bool Trader::should_import(Order * order) {
     double ce_price = get_ce_import_price(order->product);
-    double labor_cost = trade_labor_cost_per_unit(order->product);
+    double labor_cost =
+        order->product->price_per_unit * TRADE_LABOR_COST_MULT;
     double import_cost = ce_price / get_melt() + labor_cost;
     if (import_cost > order->product->price_per_unit) {
         return false;
@@ -116,7 +109,8 @@ void Trader::select_and_order_most_profitable_export() {
     if (!export_ce_prices.empty()) {
         return;
     }
-    for (const std::pair<Product * const, std::unordered_set<Order *>>& entry : product_to_outbound_orders) {
+    for (const std::pair<Product * const, std::unordered_set<Order *>>& entry : 
+        product_to_outbound_orders) {
         if (!entry.second.empty()) {
             return;
         }
@@ -138,9 +132,9 @@ Product * Trader::select_most_profitable_export(double& best_ce_price) {
             continue;
         }
         double ce_price =
-            get_ce_value(product);
+            get_ce_import_price(product);
         double trade_labor_cost =
-            trade_labor_cost_per_unit(product);
+            product->price_per_unit * TRADE_LABOR_COST_MULT;
         double profit =
             ce_price / get_melt()
             - product->price_per_unit
@@ -346,6 +340,6 @@ void Trader::get_step_inputs(Plan * plan, double quantity_produced,
 }
 
 double Trader::estimate_labor_per_unit(Product * product) {
-    return trade_labor_cost_per_unit(product);
+    return product->price_per_unit * TRADE_LABOR_COST_MULT;
 }
 

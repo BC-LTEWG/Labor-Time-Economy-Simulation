@@ -20,9 +20,7 @@ private:
     std::unordered_map<Order *, double> export_input_costs;
     std::vector<Order *> pending_import_orders;
     std::vector<Order *> pending_export_orders;
-    double get_ce_value(Product * product);
     double get_melt();
-    double trade_labor_cost_per_unit(Product * product);
     void receive_shipment(Plan * plan) override;
     void select_and_order_most_profitable_export();
     Product * select_most_profitable_export(double& best_ce_price);
