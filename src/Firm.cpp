@@ -346,7 +346,6 @@ void Firm::check_and_reorder_input(Product * product) {
     if (!producer) {
         if (Sim::is_trade_enabled() && should_import(order)) {
             Trader * trader = Society::get_instance()->get_trader();
-
             if (trader->receive_import_order(order)) {
                 product_to_outbound_orders[order->product].insert(order);
             } else {
@@ -500,7 +499,6 @@ void Firm::reorder_stalled_plan_input(
     if (!producer) {
         if (Sim::is_trade_enabled() && should_import(order)) {
             Trader * trader = Society::get_instance()->get_trader();
-
             if (trader->receive_import_order(order)) {
                 product_to_outbound_orders[order->product].insert(order);
             } else {
