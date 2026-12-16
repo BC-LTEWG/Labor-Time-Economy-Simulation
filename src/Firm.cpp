@@ -280,7 +280,6 @@ Producer * Firm::send_order(Order * order) {
 
 bool Firm::should_import(Order * order) {
     Trader * trader = Society::get_instance()->get_trader();
-
     return trader->should_import(order);
 }
 
@@ -345,9 +344,8 @@ void Firm::check_and_reorder_input(Product * product) {
     Producer * producer = send_order(order);
 
     if (!producer) {
-        if (should_import(order)) {
+        if (Sim::is_trade_enabled() && should_import(order)) {
             Trader * trader = Society::get_instance()->get_trader();
-
             if (trader->receive_import_order(order)) {
                 product_to_outbound_orders[order->product].insert(order);
             } else {
@@ -499,9 +497,8 @@ void Firm::reorder_stalled_plan_input(
     Producer * producer = send_order(order);
 
     if (!producer) {
-        if (should_import(order)) {
+        if (Sim::is_trade_enabled() && should_import(order)) {
             Trader * trader = Society::get_instance()->get_trader();
-
             if (trader->receive_import_order(order)) {
                 product_to_outbound_orders[order->product].insert(order);
             } else {
