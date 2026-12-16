@@ -25,7 +25,7 @@ struct SimArgs {
     int work_week_adjustment_period = WORK_WEEK_ADJUSTMENT_PERIOD;
     double desired_work_hour_ratio = DESIRED_WORK_HOUR_RATIO;
     std::string init_price_mode = "labor_values";
-    bool is_trade_enabled = true;
+    bool trade_enabled = false;
     bool json = false;
     unsigned int seed = 0;
     bool fixed_seed = false;
