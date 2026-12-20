@@ -88,8 +88,8 @@ Completing either plan requires only labor. No additional raw materials
 or machinery are consumed.
 
 The number of units processed per working hour equals the number of
-assigned workers divided by the labor hours required to trade one unit.
-Individual worker abilities and health do not currently affect this rate.
+assigned workers divided by the labor hours required to trade one unit. 
+Both export and import plans proceed the same way as all other `Firm` plans.
 
 The Trader tracks CE cash and domestic labor credits separately. Each plan
 budgets the purchase cost and trade labor in labor hours. Payments reduce the
