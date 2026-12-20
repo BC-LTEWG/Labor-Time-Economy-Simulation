@@ -6,9 +6,7 @@ It affords such imports by exporting goods and machines to the CE in return for 
 **When a firm needs an input, domestic suppliers get priority.** With trade enabled, a firm considers
 importing an input only if no domestic producer can fill the order immediately.
 The Trader accepts the order only if the converted CE price plus trade labor
-is at or below the domestic price. An accepted import order remains pending
-until the Trader has sufficient cash to purchase the entire order at the quoted
-CE price and can assign at least one worker to the plan.
+is at or below the domestic price. Normally, the Trader has enough cash on hand to pay for any import order that it accepts. In the unlikely case that it does not, as the code currently stands, the import order remains pending until the Trader has earned sufficient cash from exports. 
 
 ## Run the simulation
 
