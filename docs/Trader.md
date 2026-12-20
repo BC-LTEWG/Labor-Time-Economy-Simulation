@@ -10,7 +10,7 @@ is at or below the domestic price. Normally, the Trader has enough cash on hand 
 
 ## Run the simulation
 
-Trade is **off by default**. Add `--enable-trade` to enable the Trader firm.
+Trade is **off by default**. Include `--enable-trade` to enable the Trader firm.
 Without it, firms skip the import checks. 
 
 ## How the Trader compares prices
