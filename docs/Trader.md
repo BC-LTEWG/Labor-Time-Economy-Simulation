@@ -11,7 +11,7 @@ is at or below the domestic price. Normally, the Trader has enough cash on hand 
 ## Run the simulation
 
 Trade is **off by default**. Include `--enable-trade` in the sim command flags to enable trade between the LTE and the CE.
-Without it, firms skip the import checks. 
+Without it, firms do not have the option of importing an input they need, and may have to wait for a supplier within the LTE to become available.
 
 ## How the Trader compares prices
 
