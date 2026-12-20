@@ -18,7 +18,8 @@ Without it, firms do not have the option of importing an input they need, and ma
 The Trader divides the CE price by the monetary expression of labor time
 (MELT) to convert cash into labor hours. By default, the converted price
 varies randomly by up to 30% above or below the domestic price. Trading one
-unit requires labor equal to 20% of its domestic price.
+unit requires labor equal to 20% of its domestic price, which is similar to the labor 
+cost of distributing goods in the distributor. 
 
 With the default trade labor cost multiplier, an import passes the price
 check if the converted CE price is **80% or less** of the domestic price.
