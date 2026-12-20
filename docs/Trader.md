@@ -3,7 +3,7 @@
 The `Trader` is a firm in the labor-time economy (LTE) that imports goodes from the capitalist economy (CE) if they are not immediately available from local suppliers within the LTE. 
 It affords such imports by exporting goods and machines to the CE in return for cash. 
 
-**When LTE needs an input, domestic suppliers get priority.** With trade enabled, a firm considers
+**When a firm needs an input, domestic suppliers get priority.** With trade enabled, a firm considers
 importing an input only if no domestic producer offers a shipment.
 The Trader accepts the order only if the converted CE price plus trade labor
 is at or below the domestic price. An accepted import order remains pending
