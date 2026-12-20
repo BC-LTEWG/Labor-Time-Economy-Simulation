@@ -10,7 +10,7 @@ is at or below the domestic price. Normally, the Trader has enough cash on hand 
 
 ## Run the simulation
 
-Trade is **off by default**. Include `--enable-trade` to enable the Trader firm.
+Trade is **off by default**. Include `--enable-trade` in the sim command flags to enable trade between the LTE and the CE.
 Without it, firms skip the import checks. 
 
 ## How the Trader compares prices
