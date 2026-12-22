@@ -84,3 +84,10 @@ const double DESIRED_INITIAL_PROFITABILITY = 0.5;
 const char * const LOGGING_DIR = "data";
 const char * const LOG_FILE = "data/lte.db";
 
+const double CE_PRICE_VARIATION = 0.3;
+const double MELT = 1.0;
+
+const double CASH_THRESHOLD = 500.0;
+const double EXPORT_ORDER_MULTIPLIER = 1.2;
+
+const double TRADE_LABOR_COST_MULT = 0.2;

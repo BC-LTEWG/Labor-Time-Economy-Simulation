@@ -15,6 +15,7 @@ struct Machine;
 struct Product;
 class Distributor;
 class Firm;
+class Trader;
 class Person;
 class Producer;
 
@@ -33,6 +34,7 @@ class Society : public Agent {
         double get_underlying_living_labor_per_unit(Product * product);
         void set_underlying_living_labor_per_unit(Product * product, double ll);
         std::vector<Firm *>& get_firms();
+        Trader * get_trader();
         std::vector<Distributor *>& get_distributors();
         std::unordered_set<Person *>& get_unemployed_people();
         void retire_person(Person * person);
@@ -100,6 +102,7 @@ class Society : public Agent {
         std::unordered_map<Product *, double> underlying_living_labor_per_unit;
         std::vector<Firm *> firms;
         std::vector<Producer *> producers;
+        Trader * trader = nullptr;
         std::unordered_map<Product *, std::vector<Producer *>>
             product_to_suppliers;
         std::vector<Distributor *> distributors;

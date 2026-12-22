@@ -21,6 +21,7 @@
 #include "Producer.h"
 #include "Sim.h"
 #include "Society.h"
+#include "Trader.h"
 
 namespace {
     class MultidimensionalPerronEigenspace : public std::runtime_error {
@@ -120,6 +121,11 @@ void Society::initialize() {
     set_initial_account(initial_account, consumer_goods);
     for (unsigned int i = 0; i < Sim::get_num_people(); i++) {
         birth_person();
+    }
+    if (Sim::is_trade_enabled()) {
+        trader = new Trader();
+        firms.push_back(trader);
+        trader->initialize_inventory();
     }
 }
 
@@ -638,6 +644,10 @@ void Society::set_underlying_living_labor_per_unit(Product * product, double ll)
 
 std::vector<Firm *>& Society::get_firms() {
     return firms;
+}
+
+Trader * Society::get_trader() {
+    return trader;
 }
 
 std::vector<Distributor *> &Society::get_distributors() {
