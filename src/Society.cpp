@@ -739,11 +739,17 @@ void Society::check_update_work_week() {
         return;
     }
     double work_week_score = 0.0;
+    int active_workers = 0;
     double busyness_upper_bound = get_work_week_proportion();
     for (Person * person : people) {
-        work_week_score += std::pow(person->get_busyness() / busyness_upper_bound, WORKING_WEEK_BUSYNESS_POWER);
+        if (!person->is_retired()) {
+            work_week_score += std::pow(person->get_busyness() / busyness_upper_bound, WORKING_WEEK_BUSYNESS_POWER);
+            active_workers++;
+        }
     }
-    work_week_score /= people.size();
+    if (active_workers > 0) {
+        work_week_score /= active_workers;
+    }
     int new_work_hours_daily = current_work_hours_daily;
     double work_hour_ratio_max = Sim::get_desired_work_hour_ratio();
     double work_hour_stable_lower = std::max(work_hour_ratio_max - WORK_HOUR_WINDOW_RADIUS, 0.0);
