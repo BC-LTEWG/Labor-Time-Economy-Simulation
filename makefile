@@ -9,7 +9,8 @@ GRAPH_DIR = ${DOCS_DIR}/graphs
 TEST_SRCS = $(wildcard ${TEST_DIR}/*.cpp)
 TEST_EXECS = $(patsubst %.cpp, %.test, ${TEST_SRCS})
 APP = ${BIN_DIR}/sim
-FLAGS = -Wall -Wsign-compare -Iheader -std=c++17 -g
+OPT_FLAG ?= -O2
+FLAGS = -Wall -Wsign-compare -Iheader -std=c++17 ${OPT_FLAG}
 PLOT_SRC = ${GRAPH_DIR}/plot_producer_distributor_transactions.cpp
 PLOT_APP = ${BIN_DIR}/plot_producer_distributor_transactions
 MATPLOT_INCLUDE ?= ${HOME}/.local/include
@@ -107,6 +108,7 @@ clean:
 		$(wildcard ${DATA_DIR}/*) \
 		*.gcno *.gcda *.profraw *.profdata *.info out_coverage/ test/*.gcno test/*.gcda *.dSYM test/*.dSYM
 
+coverage: OPT_FLAG = -O0
 coverage: FLAGS += --coverage
 coverage: clean tests
 
