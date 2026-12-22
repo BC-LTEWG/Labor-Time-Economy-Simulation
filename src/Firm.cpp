@@ -394,6 +394,9 @@ void Firm::rollback_plan_inputs(Plan * plan) {
 
 bool Firm::start_plan(Plan * plan) {
     plans_in_progress.insert(plan);
+    if (!replace_retired_workers(plan)) {
+        return false;
+    }
     plan->order->status = Order::kOrderInProgress;
     account += plan->debt;
     if (!reserve_plan_inputs(plan)) {
@@ -445,6 +448,23 @@ bool Firm::reserve_plan_inputs(Plan * plan) {
 
 bool Firm::is_employed_here(Person * worker) {
     return workers.count(worker);
+}
+
+bool Firm::replace_retired_workers(Plan * plan) {
+    plan->workers.erase(
+        std::remove_if(
+            plan->workers.begin(),
+            plan->workers.end(),
+            [](Person * worker) {
+                return worker->is_retired();
+            }
+        ),
+        plan->workers.end()
+    );
+    if (plan->workers.empty()) {
+        plan->workers = get_available_workers(plan->order);
+    }
+    return !plan->workers.empty();
 }
 
 void Firm::handle_start_plan_failure(
@@ -602,8 +622,10 @@ void Firm::end_plan(Plan * plan) {
         (plan->order->quantity - plan->quantity_remaining); 
     update_plan_price(plan);
     for (Person * worker : plan->workers) {
-        standby_workers.insert(worker);
         worker->set_plan(nullptr);
+        if (!worker->is_retired()) {
+            standby_workers.insert(worker);
+        }
     }
 }
 
@@ -869,6 +891,10 @@ void Firm::hire_worker(Person * worker) {
 void Firm::unassign_worker(Person * worker) {
     standby_workers.erase(worker);
     workers.erase(worker);
+}
+
+bool Firm::is_on_standby(Person * worker) {
+    return standby_workers.count(worker);
 }
 
 void Firm::log_plans() {

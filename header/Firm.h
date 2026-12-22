@@ -39,6 +39,7 @@ class Firm : public Agent {
     std::vector<Person *> propose_transfer(int workers_wanted);
     void hire_worker(Person * worker);
     void unassign_worker(Person * worker);
+    bool is_on_standby(Person * worker);
     static bool is_within_work_schedule(Plan * plan);
     static double get_work_week_proportion(Plan * plan);
 
@@ -101,6 +102,7 @@ class Firm : public Agent {
     std::vector<Person *> get_available_workers(const Order * order);
     void assign_workers(Plan * draft_plan);
     bool is_employed_here(Person * worker);
+    bool replace_retired_workers(Plan * plan);
     void transfer_surplus_workers();
     int get_number_available_workers_to_transfer();
     virtual void adjust_quantity_for_deadline(Plan * plan);

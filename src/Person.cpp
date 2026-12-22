@@ -181,7 +181,10 @@ void Person::shop() {
 }
 
 bool Person::will_retire() {
-    if (!Sim::is_retirement_enabled()) {
+    if (!Sim::is_retirement_enabled() || retired || plan) {
+        return false;
+    }
+    if (firm && !firm->is_on_standby(this)) {
         return false;
     }
     static std::uniform_real_distribution<> dist(0, 1);
@@ -246,7 +249,7 @@ void Person::update_busyness() {
 void Person::on_time_step() {
 	++age;
     consume();
-	if (!retired && !plan && will_retire()) {
+	if (will_retire()) {
         retire();
     }
 	update_health_status();
