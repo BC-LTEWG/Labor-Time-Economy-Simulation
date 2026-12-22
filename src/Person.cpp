@@ -181,6 +181,9 @@ void Person::shop() {
 }
 
 bool Person::will_retire() {
+    if (!Sim::is_retirement_enabled()) {
+        return false;
+    }
     static std::uniform_real_distribution<> dist(0, 1);
     if (age >= GUARANTEED_RETIREMENT_AGE) { return true; }
     return dist(Sim::get_random_generator()) < RANDOM_RETIREMENT_CHANCE;

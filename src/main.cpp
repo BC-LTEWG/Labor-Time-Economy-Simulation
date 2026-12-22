@@ -45,6 +45,8 @@ void print_usage() {
         "in no adjustments." << std::endl;
     std::cout << "\t--desired_work_hour_ratio N: Inverse of the maximal "
         "inefficiency allowed in the working week.  " << std::endl;
+    std::cout << "\t--enable-retirement: Let people retire; the public fund "
+        "pays for what they consume (false by default)." << std::endl;
     std::cout << "\t--enable-trade: Enable LTE-CE trade (false by default)."
         << std::endl;
     std::cout << "\t-j: Write JSON log traces to stdout." << std::endl;
@@ -117,6 +119,10 @@ void set_params(int argc, const char ** argv, SimArgs& args) {
         }
         if (arg == "-j" || arg == "--json") { //"j" needs no additional value
             args.json = true;
+            continue;
+        }
+        if (arg == "--enable-retirement") {
+            args.retirement_enabled = true;
             continue;
         }
         if (arg == "--enable-trade") {

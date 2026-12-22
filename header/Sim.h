@@ -26,6 +26,7 @@ struct SimArgs {
     double desired_work_hour_ratio = DESIRED_WORK_HOUR_RATIO;
     std::string init_price_mode = "labor_values";
     bool trade_enabled = false;
+    bool retirement_enabled = false;
     bool json = false;
     unsigned int seed = 0;
     bool fixed_seed = false;
@@ -54,6 +55,7 @@ class Sim {
         static double get_desired_work_hour_ratio();
         static std::string get_initial_price_mode();
         static bool is_trade_enabled();
+        static bool is_retirement_enabled();
         static bool does_json();
         static int get_current_time_step();
         static std::mt19937& get_random_generator();
