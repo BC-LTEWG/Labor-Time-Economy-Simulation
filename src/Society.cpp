@@ -269,7 +269,7 @@ void Society::update_busyness() {
     busyness = 0.0;
     int active_workers = 0;
     for (Person * person : people) {
-        if(!person->get_is_retired()) {
+        if(!person->is_retired()) {
             busyness += person->get_busyness();
             active_workers++;
         }

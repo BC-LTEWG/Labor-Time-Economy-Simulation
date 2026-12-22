@@ -53,8 +53,8 @@ unsigned int Person::get_id() {
     return id;
 }
 
-bool Person::get_is_retired() {
-    return is_retired;
+bool Person::is_retired() {
+    return retired;
 }
 
 std::unordered_map<Ability *, double>& Person::get_abilities() {
@@ -162,7 +162,7 @@ void Person::shop() {
             (int) (PERSON_STOCKPILE_DURATION * consumer_good->mean_consumption_frequency) - 
             inventory[consumer_good]
         );
-        if (consumer_good->public_sector || is_retired) {
+        if (consumer_good->public_sector || retired) {
             continue;
         }
         total_price += purchase_quantities[consumer_good] * 
@@ -171,7 +171,7 @@ void Person::shop() {
     double price_scalar = std::min(account / total_price, 1.0);
     for (std::pair<ConsumerGood *, int> consumer_good : purchase_quantities) {
         int quantity = consumer_good.second;
-        if (!consumer_good.first->public_sector && !is_retired) {
+        if (!consumer_good.first->public_sector && !retired) {
             quantity = (int) (price_scalar * consumer_good.second);
         }
         if (quantity > 0) {
@@ -187,7 +187,7 @@ bool Person::will_retire() {
 }
 
 void Person::retire() {
-    is_retired = true;
+    retired = true;
     Society::get_instance()->retire_person(this);
     Logger::log(Logger::PERSON, id, "retired", LogPair("age", age));
 }
@@ -243,13 +243,10 @@ void Person::update_busyness() {
 void Person::on_time_step() {
 	++age;
     consume();
-
-	if (!is_retired && !plan && will_retire()) {
+	if (!retired && !plan && will_retire()) {
         retire();
     }
-
 	update_health_status();
-
 	if (will_shop()) {
         shop();
     }
