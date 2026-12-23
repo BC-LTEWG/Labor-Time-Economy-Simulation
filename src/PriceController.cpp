@@ -73,12 +73,19 @@ void PriceController::update_price(Plan * plan) {
         );
 }
 
-void PriceController::report_distribution(ConsumerGood * consumer_good, int quantity) {
+void PriceController::report_distribution(
+        ConsumerGood * consumer_good,
+        int quantity,
+        bool retiree_purchase
+        ) {
     double added_value = 
         consumer_good->price_per_unit
         * quantity
         / FIC_AVERAGING_WINDOW;
     consumer_good_to_net_value[consumer_good] += added_value;
+    if (retiree_purchase && !consumer_good->public_sector) {
+        retiree_net_value += added_value;
+    }
 }
 
 double PriceController::get_fic() {
@@ -96,6 +103,8 @@ void PriceController::update_fic() {
             public_sector_net_value += consumer_good.second;
         }
     }
+    retiree_net_value -= retiree_net_value / FIC_AVERAGING_WINDOW;
+    public_sector_net_value += retiree_net_value;
     log_public_sector_net_value(public_sector_net_value);
     log_societal_net_value(societal_net_value);
     if (societal_net_value > 0.0) {
