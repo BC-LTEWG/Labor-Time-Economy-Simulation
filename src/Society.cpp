@@ -267,10 +267,16 @@ std::vector<Producer *>& Society::get_suppliers(Product * product) {
 
 void Society::update_busyness() {
     busyness = 0.0;
+    int active_workers = 0;
     for (Person * person : people) {
-        busyness += person->get_busyness();
+        if(!person->is_retired()) {
+            busyness += person->get_busyness();
+            active_workers++;
+        }
     }
-    busyness /= people.size();
+    if(active_workers > 0) {
+        busyness /= active_workers;
+    }
 }
 
 double Society::get_busyness() {
@@ -688,7 +694,12 @@ Person * Society::birth_person() {
 }
 
 void Society::retire_person(Person *person) {
-    // unimplemented until hiring/reallocation is done
+    if(person->get_firm() != nullptr) {
+        person->get_firm()->unassign_worker(person);
+        person->set_firm(nullptr);
+    } else {
+        unemployed_people.erase(person);
+    }
 }
 
 void Society::pay_into_public_fund(double amount) {
@@ -728,11 +739,17 @@ void Society::check_update_work_week() {
         return;
     }
     double work_week_score = 0.0;
+    int active_workers = 0;
     double busyness_upper_bound = get_work_week_proportion();
     for (Person * person : people) {
-        work_week_score += std::pow(person->get_busyness() / busyness_upper_bound, WORKING_WEEK_BUSYNESS_POWER);
+        if (!person->is_retired()) {
+            work_week_score += std::pow(person->get_busyness() / busyness_upper_bound, WORKING_WEEK_BUSYNESS_POWER);
+            active_workers++;
+        }
     }
-    work_week_score /= people.size();
+    if (active_workers > 0) {
+        work_week_score /= active_workers;
+    }
     int new_work_hours_daily = current_work_hours_daily;
     double work_hour_ratio_max = Sim::get_desired_work_hour_ratio();
     double work_hour_stable_lower = std::max(work_hour_ratio_max - WORK_HOUR_WINDOW_RADIUS, 0.0);

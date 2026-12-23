@@ -76,14 +76,19 @@ int Distributor::try_sell_goods(
         log_shortfall(consumer_good->id, quantity - available);
     }
     double cost = available * consumer_good->price_per_unit;
-    if (consumer_good->public_sector) {
+    bool public_purchase = consumer_good->public_sector || person->is_retired();
+    if (public_purchase) {
         Society::get_instance()->charge_from_public_fund(cost);
     } else if (!person->charge(cost)) {
         return 0;
     }
     account += cost;
     remove_input_from_inventory(consumer_good, available);
-    PriceController::get_instance()->report_distribution(consumer_good, available);
+    PriceController::get_instance()->report_distribution(
+        consumer_good,
+        available,
+        person->is_retired()
+    );
     return available;
 }
 

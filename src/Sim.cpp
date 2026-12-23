@@ -89,6 +89,10 @@ bool Sim::is_trade_enabled() {
     return get_instance().args.trade_enabled;
 }
 
+bool Sim::is_retirement_enabled() {
+    return get_instance().args.retirement_enabled;
+}
+
 bool Sim::does_json() {
     return get_instance().args.json;
 }
