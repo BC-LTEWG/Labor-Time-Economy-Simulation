@@ -1,11 +1,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 
-#define private public
-#define protected public
 #include "Society.h" 
 #include "Person.h"
-#undef protected
-#undef private
 
 #include "doctest.h"
 #include "Distributor.h"

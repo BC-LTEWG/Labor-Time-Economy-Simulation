@@ -1,7 +1,5 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 
-#define private public
-#define protected public
 
 #include "Product.h"
 #include "Good.h"
@@ -9,8 +7,6 @@
 #include "Society.h"
 #include "Sim.h"
 #include "Constants.h"
-#undef protected
-#undef private
 #include "doctest.h"
 
 TEST_CASE("Product Logic Testing") {

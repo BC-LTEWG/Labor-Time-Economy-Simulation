@@ -82,7 +82,7 @@ TEST_DEPS = $(filter-out ${BUILD_DIR}/main.o, ${OBJ_FILES})
 tests: ${TEST_EXECS}
 
 test/%.test: test/%.cpp ${TEST_DEPS}
-	g++ ${FLAGS} $^ -o $@
+	g++ ${FLAGS} -fno-access-control $^ -o $@
 
 .PHONY: trace plot-tool graphs runtests clean
 

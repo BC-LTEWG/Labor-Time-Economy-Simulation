@@ -8,17 +8,17 @@ on:
 jobs:
   run-tests:
     name: Run C++ Doctests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install build essentials
         run: sudo apt-get update && sudo apt-get install -y build-essential
 
-      - name: Execute Doctest Script
-        run: |
-          cd test
-          chmod +x run_tests.sh
-          ./run_tests.sh
+      - name: Build
+        run: make -j4 && make -j4 tests
+
+      - name: Run unit tests
+        run: cd test && ./run_tests.sh

@@ -1,12 +1,8 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 
-#define private public
-#define protected public
 #include "Society.h" 
 #include "Producer.h"
 #include "Firm.h"
-#undef protected
-#undef private
 
 #include "doctest.h"
 #include "Product.h"
@@ -56,8 +52,7 @@ TEST_CASE("Producer Logic Testing") {
 
         Order test_order(test_product, 1, test_producer, 1.0);
         std::vector<Product *> missing;
-        bool test_workers = false;
 
-        CHECK(test_producer->get_max_order_quantity(&test_order, missing, test_workers) == expected_max_quantity); //projected vs actual
+        CHECK(test_producer->get_max_order_quantity(&test_order, missing) == expected_max_quantity); //projected vs actual
     }
 }
