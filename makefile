@@ -9,6 +9,7 @@ GRAPH_DIR = ${DOCS_DIR}/graphs
 TEST_SRCS = $(wildcard ${TEST_DIR}/*.cpp)
 TEST_EXECS = $(patsubst %.cpp, %.test, ${TEST_SRCS})
 APP = ${BIN_DIR}/sim
+# Build with "make clean && make OPT_FLAG=-g" when debugging:
 OPT_FLAG ?= -O2
 FLAGS = -Wall -Wsign-compare -Iheader -std=c++17 ${OPT_FLAG}
 PLOT_SRC = ${GRAPH_DIR}/plot_producer_distributor_transactions.cpp
