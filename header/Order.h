@@ -1,5 +1,8 @@
 #pragma once
 
+class Firm;
+struct Product;
+
 struct Order {
     enum OrderStatus {
         kOrderRequested,

@@ -7,6 +7,7 @@
 
 struct Plan;
 struct Product;
+struct ConsumerGood;
 
 class PriceController : public Agent {
     public:

@@ -102,6 +102,9 @@ graphs: trace plot-tool
 	./${PLOT_APP} trace.txt ${GRAPH_DIR}
 
 
+style:
+	python3 tools/check_style.py
+
 clean:
 	rm -rf $(wildcard ${BIN_DIR}/*) $(wildcard ${BUILD_DIR}/*) $(wildcard ${TEST_DIR}/*.test) \
 		$(wildcard ${DATA_DIR}/*) \
