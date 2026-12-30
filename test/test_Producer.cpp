@@ -35,7 +35,7 @@ TEST_CASE("Producer Logic Testing") {
         for (Machine* machine : test_product->machines_needed) {
             CHECK(test_producer->input_inventory[machine] > 0);
         }
-        for (std::pair<Good * const, double>& input : test_product->inputs_per_unit) {
+        for (std::pair<Good *, double>& input : test_product->inputs_per_unit) {
             Good* input_good = input.first;
             CHECK(test_producer->input_inventory[input_good] > 0);
         }
@@ -47,7 +47,7 @@ TEST_CASE("Producer Logic Testing") {
 
     SUBCASE("get_max_order_quantity() calculates limits correctly") {
         double expected_max_quantity = INT_MAX;
-        for (std::pair<Good * const, double>& input : test_product->inputs_per_unit) { //manually calculate actual value
+        for (std::pair<Good *, double>& input : test_product->inputs_per_unit) { //manually calculate actual value
             double current_inventory = test_producer->input_inventory[input.first];
             double required_per_unit = input.second;
             double input_max = current_inventory / required_per_unit;

@@ -200,6 +200,7 @@ Review checklist (cite the id):
 | D6 | Saved state refers to entities by id, not by pointer. |
 | D9 | Every rule of the model names its source: a book section with URL, anchor and access date, or "model choice". Never invent a source; an illustrative example is labeled as an example. |
 | D10 | Module names follow N90–N95; adding an institution is a model change, not a refactor. |
+| D11 | Same seed, same run. In the model, containers of entities are `Map` / `Set` (`header/Containers.h`, loop in insertion order), never `std::unordered_map` / `std::unordered_set` (loop in address order). `make same-seed` checks it. |
 
 > **Note D3:** today `main` has singletons (`Society::get_instance()` 40 calls, `PriceController::get_instance()` 5,
 > `Sim::get_instance()` 1), so D3 describes the target, not today.

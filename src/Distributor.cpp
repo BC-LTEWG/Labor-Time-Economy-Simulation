@@ -19,7 +19,7 @@
 #include "Society.h"
 
 Distributor::Distributor(
-        const std::unordered_set<Product *>& initial_catalog
+        const Set<Product *>& initial_catalog
         ) :
     Firm()
 {
@@ -50,7 +50,7 @@ void Distributor::initialize_inventory() {
     std::normal_distribution<double>
         input_noise_dist(1.0, DEMAND_PREDICTION_VARIANCE);
 
-    for (std::pair<Product * const, double>& demand : consumer_demands) {
+    for (std::pair<Product *, double>& demand : consumer_demands) {
         double noise = std::max(
             input_noise_dist(Sim::get_random_generator()),
             0.01

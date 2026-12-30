@@ -49,7 +49,7 @@ TEST_CASE("Person.cpp Logic Testing") {
     SUBCASE("train() updates ability scores") {
         Person person;
         Ability* test_ability = new Ability();
-        std::unordered_map<Ability*, double> target_training;
+        Map<Ability *, double> target_training;
         target_training[test_ability] = 35.0;
         person.train(target_training);
 

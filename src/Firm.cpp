@@ -36,11 +36,11 @@ unsigned int Firm::get_id() {
 
 void Firm::on_time_step() {
     update_demands();
-    std::unordered_set<Product *> products_to_check;
-    for (std::pair<Product * const, double>& demand : producer_demands) {
+    Set<Product *> products_to_check;
+    for (std::pair<Product *, double>& demand : producer_demands) {
         products_to_check.insert(demand.first);
     }
-    for (std::pair<Product * const, double>& demand : consumer_demands) {
+    for (std::pair<Product *, double>& demand : consumer_demands) {
         products_to_check.insert(demand.first);
     }
     for (Product * product : products_to_check) {
@@ -171,7 +171,7 @@ void Firm::process_payment(Plan * plan, double transaction_amount) {
 bool Firm::remove_input_from_inventory(
         Product * product,
         double quantity,
-        std::unordered_map<Product *, double>& deducted_inputs
+        Map<Product *, double>& deducted_inputs
     ) {
     if (remove_input_from_inventory(product, quantity)) {
         deducted_inputs[product] += quantity;
@@ -286,7 +286,7 @@ bool Firm::should_import(Order * order) {
 double Firm::get_reorder_threshold(Product * product) {
     double minimum_requirement = 0.0;
     for (Product * output_product : catalog) {
-        for (std::pair<Good * const, double>& input :
+        for (std::pair<Good *, double>& input :
              output_product->inputs_per_unit) {
             
             if (input.first == product) {
@@ -361,8 +361,8 @@ void Firm::check_and_reorder_input(Product * product) {
 }
 
 void Firm::return_inputs_to_inventory(
-        const std::unordered_map<Product *, double> deducted_inputs) {
-    for (const std::pair<Product * const, double>& deduction :
+        const Map<Product *, double> deducted_inputs) {
+    for (const std::pair<Product *, double>& deduction :
             deducted_inputs) {
         Product * input = deduction.first;
         double quantity = deduction.second;
@@ -373,9 +373,9 @@ void Firm::return_inputs_to_inventory(
 }
 
 void Firm::refund_for_unused_inputs(
-        const std::unordered_map<Product *, double> returned_inputs) {
+        const Map<Product *, double> returned_inputs) {
     double refund = 0.0;
-    for (const std::pair<Product * const, double>& returned_input :
+    for (const std::pair<Product *, double>& returned_input :
             returned_inputs) {
         Product * input = returned_input.first;
         double quantity = returned_input.second;
@@ -417,7 +417,7 @@ bool Firm::start_plan(Plan * plan) {
 
 bool Firm::reserve_plan_inputs(Plan * plan) {
     Product * product = plan->order->product;
-    for (std::pair<Good * const, double>& input : product->inputs_per_unit) {
+    for (std::pair<Good *, double>& input : product->inputs_per_unit) {
         double amount_needed = input.second * plan->order->quantity;
         if (!remove_input_from_inventory(
                     input.first,
@@ -523,9 +523,9 @@ void Firm::move_plan_forward_one_step(Plan * plan) {
         return;
     }
     double portion_of_hour_worked = quantity_produced / expected_quantity_produced;
-    std::unordered_map<Product *, double> needed_this_step;
+    Map<Product *, double> needed_this_step;
     get_step_inputs(plan, quantity_produced, portion_of_hour_worked, needed_this_step);
-    std::unordered_map<Product*, double> deducted_inputs;
+    Map<Product *, double> deducted_inputs;
     bool was_stalled = plan->is_stalled;
     for (std::pair<Product *, double> requirement : needed_this_step) {
         double have_on_hand = plan->inventory[requirement.first];
@@ -580,7 +580,7 @@ void Firm::move_plan_forward_one_step(Plan * plan) {
 
 void Firm::get_step_inputs(Plan * plan, double quantity_produced,
         double portion_of_hour_worked,
-        std::unordered_map<Product *, double>& needed_this_step) {
+        Map<Product *, double>& needed_this_step) {
     Product * product = plan->order->product;
     for (std::pair<Good *, double> input : product->inputs_per_unit) {
         needed_this_step[input.first] = input.second * quantity_produced;
@@ -624,8 +624,9 @@ void Firm::update_plan_price(Plan * plan) {
 }
 
 void Firm::move_plans_forward_one_step() {
-    std::unordered_set<Plan *> plans_still_in_progress;
-    for (Plan * plan : plans_in_progress) {
+    Set<Plan *> plans_still_in_progress;
+    const Set<Plan *> plans_this_step = plans_in_progress;
+    for (Plan * plan : plans_this_step) {
         if (is_within_work_schedule(plan)) {
             if (plan->order->status == Order::OrderStatus::kOrderInProgress) {
                 move_plan_forward_one_step(plan);
@@ -770,7 +771,7 @@ double Firm::predict_labor_hours(Order * order, std::vector<Person *>& workers) 
 
 double Firm::calculate_raw_material_cost_for_order(Order * order) {
     double raw_material_cost = 0;
-    for (std::pair<Good * const, double>& input : order->product->inputs_per_unit) {
+    for (std::pair<Good *, double>& input : order->product->inputs_per_unit) {
         raw_material_cost += input.second * order->quantity *
             input.first->price_per_unit;
     }
@@ -838,11 +839,11 @@ void Firm::add_demand_signal(Product * product, double quantity, Firm * firm) {
 }
 
 void Firm::update_demands() {
-    for (std::pair<Product * const, double>& demand : consumer_demands) {
+    for (std::pair<Product *, double>& demand : consumer_demands) {
         double decay = demand.second / DISTRIBUTOR_DEMAND_AVERAGING_WINDOW;
         demand.second -= decay;
     }
-    for (std::pair<Product * const, double>& demand : producer_demands) {
+    for (std::pair<Product *, double>& demand : producer_demands) {
         double decay = demand.second / PRODUCER_DEMAND_AVERAGING_WINDOW;
         demand.second -= decay;
     }

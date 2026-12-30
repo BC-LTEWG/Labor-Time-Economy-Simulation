@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Containers.h"
 #include "Firm.h"
 
 class Trader : public Firm {
@@ -15,9 +16,9 @@ public:
 
 private:
     double cash_balance = 0.0;
-    std::unordered_map<Order *, double> ce_import_prices;
-    std::unordered_map<Order *, double> export_ce_prices;
-    std::unordered_map<Order *, double> export_input_costs;
+    Map<Order *, double> ce_import_prices;
+    Map<Order *, double> export_ce_prices;
+    Map<Order *, double> export_input_costs;
     std::vector<Order *> pending_import_orders;
     std::vector<Order *> pending_export_orders;
     double get_melt();
@@ -33,7 +34,7 @@ private:
     double calculate_quantity_produced_from_worker_suitability(Plan * plan) override;
     void get_step_inputs(Plan * plan, double quantity_produced,
         double portion_of_hour_worked,
-        std::unordered_map<Product *, double>& needed_this_step) override;
+        Map<Product *, double>& needed_this_step) override;
     void deliver_plan_output(Plan * plan) override;
     void settle_unused_plan_inputs(Plan * plan) override;
     void update_plan_price(Plan * plan) override;

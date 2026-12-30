@@ -2,12 +2,11 @@
 
 #include <string>
 #include <tuple>
-#include <unordered_map>
-#include <unordered_set>
 #include <vector>
 #include <queue>
 
 #include "Agent.h"
+#include "Containers.h"
 #include "Logger.h"
 #include "Person.h"
 
@@ -44,20 +43,20 @@ class Firm : public Agent {
 
   protected:
     unsigned int id;
-    std::unordered_map<Product *, double> average_team_sizes;
+    Map<Product *, double> average_team_sizes;
     double account = 0.0;
-    std::unordered_set<Person *> workers,
+    Set<Person *> workers,
         standby_workers;
-    std::unordered_map<Product *, double> input_inventory;
-    std::unordered_set<Product *> catalog;
+    Map<Product *, double> input_inventory;
+    Set<Product *> catalog;
     
-    std::unordered_map<Product *, double> consumer_demands;
-    std::unordered_map<Product *, double> producer_demands;
+    Map<Product *, double> consumer_demands;
+    Map<Product *, double> producer_demands;
     double recent_labor_hours = 0.0;
     double labor_hours_this_time_step = 0.0;
-    std::unordered_map<Product *, std::unordered_set<Order *>> product_to_outbound_orders;
-    std::unordered_map<Product *, double> recorded_living_labor_per_unit;
-    std::unordered_set<Plan *> plans_in_progress;
+    Map<Product *, Set<Order *>> product_to_outbound_orders;
+    Map<Product *, double> recorded_living_labor_per_unit;
+    Set<Plan *> plans_in_progress;
 
     Producer * send_order(Order * order);
     bool should_import(Order * order);
@@ -68,7 +67,7 @@ class Firm : public Agent {
     bool remove_input_from_inventory(
         Product * product,
         double quantity,
-        std::unordered_map<Product *, double>& container
+        Map<Product *, double>& container
     );
     double get_reorder_threshold(Product * product);
     double get_resupply_deficit(Product * product);
@@ -78,16 +77,16 @@ class Firm : public Agent {
     virtual bool reserve_plan_inputs(Plan * plan);
     virtual void get_step_inputs(Plan * plan, double quantity_produced,
         double portion_of_hour_worked,
-        std::unordered_map<Product *, double>& needed_this_step);
+        Map<Product *, double>& needed_this_step);
     virtual void deliver_plan_output(Plan * plan);
     virtual void settle_unused_plan_inputs(Plan * plan);
     virtual void update_plan_price(Plan * plan);
     void handle_start_plan_failure(Plan * plan, Product * product, double missing);
     void return_inputs_to_inventory(
-        std::unordered_map<Product *, double> deducted_inputs
+        Map<Product *, double> deducted_inputs
         );
     void refund_for_unused_inputs(
-            const std::unordered_map<Product *, double> returned_inputs);
+            const Map<Product *, double> returned_inputs);
     void rollback_plan_inputs(Plan * plan);
     virtual void move_plan_forward_one_step(Plan * plan);
     virtual void end_plan(Plan * plan);

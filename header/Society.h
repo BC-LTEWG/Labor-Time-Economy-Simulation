@@ -1,12 +1,11 @@
 #pragma once
 
 #include <Eigen/Dense>
-#include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 #include "Agent.h"
 #include "Constants.h"
+#include "Containers.h"
 
 struct Ability;
 struct ConsumerGood;
@@ -36,13 +35,13 @@ class Society : public Agent {
         std::vector<Firm *>& get_firms();
         Trader * get_trader();
         std::vector<Distributor *>& get_distributors();
-        std::unordered_set<Person *>& get_unemployed_people();
+        Set<Person *>& get_unemployed_people();
         void retire_person(Person * person);
         unsigned int get_current_work_hours_daily();
         unsigned int get_current_work_days_weekly();
         double get_work_week_proportion();
         int get_initial_account();
-        std::unordered_map<Product *, double>& get_gross_hourly_demand_per_capita();
+        Map<Product *, double>& get_gross_hourly_demand_per_capita();
         std::vector<Producer *>& get_producers();
         std::vector<Producer *>& get_suppliers(Product * product);
         void update_busyness();
@@ -51,7 +50,7 @@ class Society : public Agent {
         void update_average_account();
         double get_average_account();
         double get_total_employment();
-        std::unordered_map<Product *, int>& get_number_of_producers_for_product();
+        Map<Product *, int>& get_number_of_producers_for_product();
         void pay_into_public_fund(double amount);
         void charge_from_public_fund(double amount);
 
@@ -99,23 +98,23 @@ class Society : public Agent {
         std::vector<ConsumerGood *> consumer_goods;
         std::vector<Machine *> machines;
         std::vector<Product *> products;
-        std::unordered_map<Product *, double> underlying_living_labor_per_unit;
+        Map<Product *, double> underlying_living_labor_per_unit;
         std::vector<Firm *> firms;
         std::vector<Producer *> producers;
         Trader * trader = nullptr;
-        std::unordered_map<Product *, std::vector<Producer *>>
+        Map<Product *, std::vector<Producer *>>
             product_to_suppliers;
         std::vector<Distributor *> distributors;
-        std::unordered_map<Product *, std::vector<Distributor *>>
+        Map<Product *, std::vector<Distributor *>>
             product_to_distributors;
         std::vector<Ability *> abilities;
         std::vector<Ability *> distribution_abilities;
         unsigned int current_work_hours_daily = INITIAL_WORK_HOURS_DAILY;
 		unsigned int current_work_days_weekly = INITIAL_WORK_DAYS_WEEKLY;
-        std::unordered_set<Person *> unemployed_people;
+        Set<Person *> unemployed_people;
         double initial_account;
         double average_account;
         double busyness;
-        std::unordered_map<Product *, double> gross_hourly_demand_per_capita;
-        std::unordered_map<Product *, int> product_to_number_of_producers;
+        Map<Product *, double> gross_hourly_demand_per_capita;
+        Map<Product *, int> product_to_number_of_producers;
 };
