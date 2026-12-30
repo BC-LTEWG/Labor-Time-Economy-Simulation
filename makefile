@@ -9,7 +9,7 @@ GRAPH_DIR = ${DOCS_DIR}/graphs
 TEST_SRCS = $(wildcard ${TEST_DIR}/*.cpp)
 TEST_EXECS = $(patsubst %.cpp, %.test, ${TEST_SRCS})
 APP = ${BIN_DIR}/sim
-FLAGS = -Wall -Wsign-compare -Iheader -std=c++17 -g
+FLAGS = -Wall -Wsign-compare -Iheader -isystem third_party/unordered_dense/include -std=c++17 -g
 PLOT_SRC = ${GRAPH_DIR}/plot_producer_distributor_transactions.cpp
 PLOT_APP = ${BIN_DIR}/plot_producer_distributor_transactions
 MATPLOT_INCLUDE ?= ${HOME}/.local/include
@@ -84,7 +84,13 @@ tests: ${TEST_EXECS}
 test/%.test: test/%.cpp ${TEST_DEPS}
 	g++ ${FLAGS} $^ -o $@
 
-.PHONY: trace plot-tool graphs runtests clean
+${BIN_DIR}/sim_shaken : ${TEST_DEPS} ${SRC_DIR}/main.cpp ${TEST_DIR}/determinism/shake_alloc.cpp
+	g++ ${FLAGS} $^ -o $@
+
+same-seed: ${BIN_DIR}/sim_shaken
+	./${TEST_DIR}/determinism/same_seed_twice.sh
+
+.PHONY: trace plot-tool graphs runtests same-seed clean
 
 runtests: tests
 	@echo "Running unit tests"

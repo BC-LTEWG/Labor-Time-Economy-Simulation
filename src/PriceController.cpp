@@ -42,7 +42,7 @@ void PriceController::update_price(Plan * plan) {
     plan_history[product].push_back(std::make_pair(plan, now));
     int units = 0.0;
     double hours = 0.0;
-    std::unordered_map<Product *, double> inputs_used;
+    Map<Product *, double> inputs_used;
     for (std::pair<Plan *, int> entry : plan_history[product]) {
         Plan * plan = entry.first;
         units += plan->order->quantity - plan->quantity_remaining;
@@ -88,7 +88,7 @@ double PriceController::get_fic() {
 void PriceController::update_fic() {
     double public_sector_net_value = 0.0;
     double societal_net_value = 0.0;
-    for (std::pair<ConsumerGood * const, double>& consumer_good : consumer_good_to_net_value) {
+    for (std::pair<ConsumerGood *, double>& consumer_good : consumer_good_to_net_value) {
         double decay = consumer_good.second / FIC_AVERAGING_WINDOW;
         consumer_good.second -= decay;
         societal_net_value += consumer_good.second; 

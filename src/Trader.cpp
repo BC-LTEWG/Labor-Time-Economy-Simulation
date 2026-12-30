@@ -2,7 +2,6 @@
 #include <random>
 #include <cmath>
 #include <algorithm>
-#include <unordered_set>
 
 #include "Sim.h"
 #include "Trader.h"
@@ -109,7 +108,7 @@ void Trader::select_and_order_most_profitable_export() {
     if (!export_ce_prices.empty()) {
         return;
     }
-    for (const std::pair<Product * const, std::unordered_set<Order *>>& entry : 
+    for (const std::pair<Product *, Set<Order *>>& entry :
         product_to_outbound_orders) {
         if (!entry.second.empty()) {
             return;
@@ -188,7 +187,7 @@ void Trader::receive_shipment(Plan * plan) {
     int quantity = static_cast<int>(
         order->quantity - plan->quantity_remaining
     );
-    std::unordered_map<Order *, double>::iterator entry = export_ce_prices.find(order);
+    Map<Order *, double>::iterator entry = export_ce_prices.find(order);
     if (entry == export_ce_prices.end()) {
         Firm::receive_shipment(plan);
         return;
@@ -335,7 +334,7 @@ double Trader::calculate_quantity_produced_from_worker_suitability(Plan * plan) 
 
 void Trader::get_step_inputs(Plan * plan, double quantity_produced,
         double portion_of_hour_worked,
-        std::unordered_map<Product *, double>& needed_this_step) {
+        Map<Product *, double>& needed_this_step) {
     // Finished goods are reserved at the start, not consumed as production inputs.
 }
 

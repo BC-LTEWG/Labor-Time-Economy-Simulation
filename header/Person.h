@@ -1,8 +1,8 @@
 #pragma once
 
-#include <unordered_map>
 #include <vector>
 #include "Agent.h"
+#include "Containers.h"
 
 struct ConsumerGood;
 struct Plan;
@@ -24,11 +24,11 @@ class Person : public Agent {
     unsigned int get_id() override;
 	void on_time_step() override;
   
-	std::unordered_map<Ability *, double>& get_abilities();
+    Map<Ability *, double>& get_abilities();
     double get_busyness();
     void update_busyness();
     double get_account();
-	void train(std::unordered_map<Ability *, double>& target_abilities);
+    void train(Map<Ability *, double>& target_abilities);
     HealthStatus get_health_status();
     float productivity();
     double suitability(std::vector<Ability *>& required_abilities);
@@ -41,11 +41,11 @@ class Person : public Agent {
   
   private:
     unsigned int id;
-    std::unordered_map<Ability *, double> abilities;
+    Map<Ability *, double> abilities;
     int age;
     HealthStatus health_status;
-    std::unordered_map<ConsumerGood *, int> inventory;
-    std::unordered_map<ConsumerGood *, double> to_consume;
+    Map<ConsumerGood *, int> inventory;
+    Map<ConsumerGood *, double> to_consume;
     Firm * firm = nullptr;
     Plan * plan = nullptr;
     double account;

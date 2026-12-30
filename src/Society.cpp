@@ -112,7 +112,7 @@ void Society::initialize() {
         producer->initialize_inventory();
         producer->inject_randomness_into_demand();
     }
-    std::unordered_set<Product *> distributor_catalog(consumer_goods.begin(), consumer_goods.end());
+    Set<Product *> distributor_catalog(consumer_goods.begin(), consumer_goods.end());
     for (unsigned int i = 0; i < Sim::get_num_distributors(); i++) {
         Distributor * distributor = new Distributor(distributor_catalog);
         distributors.push_back(distributor);
@@ -195,7 +195,7 @@ void Society::populate_io_matrix_and_labor_vector(
     const unsigned int average_team_size =
         std::max<unsigned int>(Sim::get_num_people() / starting_num_firms, 1);
     for (Product * output_product : products) {
-        for (const std::pair<Good * const, double> &input :
+        for (const std::pair<Good *, double>& input :
              output_product->inputs_per_unit) {
             input_output_matrix(input.first->id, output_product->id) = input.second;
         }
@@ -297,7 +297,7 @@ double Society::get_total_employment() {
     return static_cast<double>(employed) / people.size();
 }
 
-std::unordered_map<Product *, int>& Society::get_number_of_producers_for_product() {
+Map<Product *, int>& Society::get_number_of_producers_for_product() {
     return product_to_number_of_producers;
 }
 
@@ -349,7 +349,7 @@ void Society::apply_machine_scaling(
 
 void Society::apply_normalization_to_products(const Eigen::MatrixXd& io_matrix, double divisor) {
     for (Product * product : products) {
-        for (std::pair<Good * const, double>& input : product->inputs_per_unit) {
+        for (std::pair<Good *, double>& input : product->inputs_per_unit) {
             input.second = io_matrix(input.first->id, product->id);
         }
     }
@@ -648,7 +648,7 @@ std::vector<Distributor *> &Society::get_distributors() {
     return distributors;
 }
 
-std::unordered_set<Person *>& Society::get_unemployed_people() {
+Set<Person *>& Society::get_unemployed_people() {
     return unemployed_people;
 }
 
@@ -676,7 +676,7 @@ int Society::get_initial_account() {
     return initial_account;
 }
 
-std::unordered_map<Product *, double>& Society::get_gross_hourly_demand_per_capita() {
+Map<Product *, double>& Society::get_gross_hourly_demand_per_capita() {
     return gross_hourly_demand_per_capita;
 }
 

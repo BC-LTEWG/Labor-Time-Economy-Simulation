@@ -2,9 +2,9 @@
 
 #include <string>
 #include <tuple>
-#include <unordered_map>
 #include <vector>
 
+#include "Containers.h"
 #include "Firm.h"
 
 struct Product;
@@ -15,7 +15,7 @@ class Producer;
 class Distributor : public Firm {
   public:
     Distributor(
-        const std::unordered_set<Product *>& initial_catalog = {}
+        const Set<Product *>& initial_catalog = {}
     );
     Logger::Client get_client_type() override;
     void add_to_catalog(Product * product) override;

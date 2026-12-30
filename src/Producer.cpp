@@ -1,7 +1,5 @@
 #include <algorithm>
 #include <iostream>
-#include <unordered_map>
-#include <unordered_set>
 #include <numeric>
 #include <vector>
 
@@ -19,7 +17,7 @@
 #include "Society.h"
 
 Producer::Producer(
-        const std::unordered_set<Product *>& initial_catalog
+        const Set<Product *>& initial_catalog
         ) :
     Firm()
 {
@@ -56,7 +54,7 @@ void Producer::add_to_catalog(Product * product) {
         producer_demands[machine] +=
             machine_use_per_unit * gross_demand_per_producer;
     }
-    for (std::pair<Good * const, double>& input :
+    for (std::pair<Good *, double>& input :
             product->inputs_per_unit) {
         producer_demands[input.first] +=
             input.second * gross_demand_per_producer;
@@ -66,7 +64,7 @@ void Producer::add_to_catalog(Product * product) {
 
 void Producer::initialize_inventory() {
 
-    for (std::pair<Product * const, double>& demand : producer_demands) {
+    for (std::pair<Product *, double>& demand : producer_demands) {
         double input_amount_added = get_reorder_threshold(demand.first);
         if (demand.first->product_type == Product::ProductType::kTypeMachine) {
             Machine * machine = static_cast<Machine *>(demand.first);
@@ -96,7 +94,7 @@ double Producer::get_max_order_quantity(
     std::vector<Product *>& missing_resources
 ) {
     double max_order_quantity = std::numeric_limits<double>::infinity();
-    for (std::pair<Good * const, double>& input : order->product->inputs_per_unit) {
+    for (std::pair<Good *, double>& input : order->product->inputs_per_unit) {
         if (input.second <= 0.0) {
             continue;
         }
