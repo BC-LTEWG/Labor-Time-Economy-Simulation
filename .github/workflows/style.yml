@@ -8,7 +8,7 @@ on:
 jobs:
   check-style:
     name: Check style guide on changed lines
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout pull request and its base

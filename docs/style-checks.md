@@ -8,7 +8,7 @@ Run it before pushing: `make style` (needs `clang-tidy` and `clang-format`, vers
 | Guide | Error | Warning |
 |---|---|---|
 | Names | N7–N12 upper/lower case, `k` prefix | N21 names under 3 letters; vague words and prefixes listed in N23, N24, N36, N45, N80, N102, N103 |
-| Horizontal spacing | H1 tabs, spaces at the end of a line; H2–H5 spacing | H1 indentation not a multiple of four |
+| Horizontal spacing | H1 tabs, indentation not a multiple of four, spaces at the end of a line; H2–H5 spacing | |
 | Vertical spaces | V1 blank line inside a function, two blank lines in a row | V1 blank line inside a class |
 | Language | L1 `auto`; L3 missing braces | L3 body on the same line as `if`, `for`, `while` |
 | Files and order | F3 function defined in a header; O4 `private` before `public` | O2 include order; O3 `#define`, bare number instead of a constant |

@@ -97,7 +97,7 @@ def check_spaces_and_length(path: str, number: int, text: str) -> None:
     if re.match(r"\s*\t", text):
         report(path, number, "error", "tab: indent with four spaces (H1)")
     elif (len(text) - len(text.lstrip(" "))) % 4:
-        report(path, number, "warning", "indentation is not a multiple of four (H1)")
+        report(path, number, "error", "indentation is not a multiple of four (H1)")
     if text != text.rstrip():
         report(path, number, "error", "space at the end of the line (H1)")
     if len(text) > MAX_LINE_LENGTH:

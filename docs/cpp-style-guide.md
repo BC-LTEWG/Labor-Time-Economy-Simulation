@@ -38,7 +38,7 @@ The following sections must be separated from each other by single vertical spac
 - **N12** Enumerators in enumeration types are `k` + UpperCamelCase: `kHealthy`.
 
 # Horizontal Spacing
-- **H1** Four spaces for every indentation level. Do _not_ use tab characters!
+- **H1** Four spaces for every indentation level. Do _not_ use tab characters! Continuation lines and `public:` / `private:` also start at a multiple of four spaces.
 - **H2** One space before and after the `*` used as part of a type designation in a declaration: `Person * person`. The `&` goes with the type name: `Person& person`.
 - **H3** One space before and after a binary arithmetic, relational, or logical operator and before and after the assignment operator: `-`, `+`, `*`, `/`, `%`, `==`, `!=`, `<`, `<=`, `>=`, `>`, `&&`, `||`, `<<`, `>>`, `&`, `|`
 - **H4** No space around a member access operator: `person.get_age()`, `person->get_age()`
