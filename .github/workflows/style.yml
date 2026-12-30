@@ -1,0 +1,23 @@
+name: Style Check
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check-style:
+    name: Check style guide on changed lines
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout pull request and its base
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Install clang-tidy and clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy-18 clang-format-18
+
+      - name: Check the changed lines (docs/style-checks.md)
+        run: python3 tools/check_style.py HEAD^1
